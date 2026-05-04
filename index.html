@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homophone Generator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080906;
+      --panel: #11130d;
+      --panel-2: #171a11;
+      --panel-3: #202416;
+      --line: rgba(255, 226, 109, 0.16);
+      --line-strong: rgba(255, 226, 109, 0.34);
+      --text: #fbf7dc;
+      --muted: #b6ad82;
+      --soft: #e8dca2;
+      --yellow: #ffd84d;
+      --yellow-2: #ffb800;
+      --green: #9df29b;
+      --red: #ff7a7a;
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+      --radius: 8px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255, 216, 77, 0.14), transparent 30rem),
+        linear-gradient(135deg, #080906 0%, #0c0e09 48%, #171406 100%);
+      color: var(--text);
+      font-family: var(--sans);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .shell {
+      width: min(1440px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 32px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+      padding: 16px 0 22px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      color: var(--yellow);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 4px 0 0;
+      font-size: clamp(34px, 5vw, 68px);
+      line-height: 0.94;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .status-card {
+      min-width: 290px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(17, 19, 13, 0.84);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.035);
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--yellow);
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(17, 19, 13, 0.76);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 10px;
+      z-index: 8;
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 7px;
+      padding: 0 13px;
+      background: #23271a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--soft);
+      font-weight: 750;
+      transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+      background: #2a2f1f;
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #ffe77d 0%, #f6bd18 100%);
+      color: #191507;
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 12px 30px rgba(255, 184, 0, 0.16);
+    }
+
+    .btn.danger {
+      color: #ffd7d7;
+      border-color: rgba(255, 122, 122, 0.22);
+    }
+
+    .btn.icon {
+      width: 40px;
+      padding: 0;
+      font-size: 18px;
+    }
+
+    .toggle {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.035);
+      padding: 0 12px;
+      color: var(--muted);
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .toggle input {
+      accent-color: var(--yellow);
+      width: 16px;
+      height: 16px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+      align-items: stretch;
+    }
+
+    .pane {
+      min-height: 590px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(17, 19, 13, 0.82);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      min-height: 56px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .pane-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .pane-title strong {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .pane-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    textarea,
+    .output {
+      flex: 1;
+      width: 100%;
+      min-height: 420px;
+      resize: none;
+      border: 0;
+      outline: 0;
+      padding: 18px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 15px;
+      line-height: 1.64;
+      white-space: pre-wrap;
+      overflow: auto;
+      tab-size: 2;
+    }
+
+    textarea::placeholder {
+      color: rgba(182, 173, 130, 0.62);
+    }
+
+    .output mark {
+      border-radius: 3px;
+      background: rgba(255, 216, 77, 0.2);
+      color: inherit;
+      padding: 0 1px;
+    }
+
+    .pane-foot {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 30;
+      display: grid;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      min-width: 240px;
+      max-width: 360px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: #181a10;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 13px;
+      animation: toastIn 220ms ease both;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .editor-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(10px);
+    }
+
+    .editor-backdrop.open {
+      display: block;
+    }
+
+    .editor {
+      position: fixed;
+      z-index: 21;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: min(720px, calc(100% - 28px));
+      display: none;
+      grid-template-rows: auto auto 1fr auto;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: #10120c;
+      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.62);
+      overflow: hidden;
+    }
+
+    .editor.open {
+      display: grid;
+    }
+
+    .editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .editor-head h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .editor-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .editor-tools {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .search {
+      min-width: 0;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text);
+      padding: 0 12px;
+      outline: 0;
+    }
+
+    .search:focus,
+    .term-input:focus,
+    .term-replace:focus {
+      border-color: var(--line-strong);
+      box-shadow: 0 0 0 3px rgba(255, 216, 77, 0.09);
+    }
+
+    .term-list {
+      overflow: auto;
+      padding: 12px 16px 18px;
+    }
+
+    .term-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr) 40px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .term-row.template {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      background: #10120c;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .term-input,
+    .term-replace {
+      min-width: 0;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text);
+      padding: 0 11px;
+      outline: 0;
+    }
+
+    .arrow {
+      color: var(--yellow);
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .empty {
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      color: var(--muted);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .editor-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .kbd {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom-color: rgba(255, 255, 255, 0.24);
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--soft);
+      padding: 1px 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    @media (max-width: 980px) {
+      .topbar,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .status-card {
+        min-width: 0;
+      }
+
+      .toolbar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .shell {
+        width: min(100% - 20px, 1440px);
+        padding-top: 12px;
+      }
+
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tool-group,
+      .btn,
+      .toggle {
+        width: 100%;
+      }
+
+      .btn {
+        justify-content: center;
+      }
+
+      .pane {
+        min-height: 460px;
+      }
+
+      .editor-tools,
+      .term-row {
+        grid-template-columns: 1fr;
+      }
+
+      .arrow {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <section class="brand">
+        <div class="eyebrow">Dark Mode Homophone Generator</div>
+        <h1>Rewrite Text By Sound</h1>
+        <p class="subtitle">Paste lyrics, notes, captions, or paragraphs. The generator swaps words from your list while preserving every line break, paragraph break, space, and punctuation mark.</p>
+      </section>
+
+      <aside class="status-card" aria-label="Replacement statistics">
+        <div class="status-grid">
+          <div class="stat"><span>Terms</span><strong id="termCount">0</strong></div>
+          <div class="stat"><span>Matches</span><strong id="matchCount">0</strong></div>
+          <div class="stat"><span>Saved</span><strong id="saveState">No</strong></div>
+        </div>
+      </aside>
+    </header>
+
+    <section class="toolbar" aria-label="Generator controls">
+      <div class="tool-group">
+        <button class="btn primary" id="copyOutput" type="button">Copy Output</button>
+        <button class="btn" id="copyBoth" type="button">Copy Input + Output</button>
+        <button class="btn" id="downloadOutput" type="button">Download</button>
+        <button class="btn" id="clearInput" type="button">Clear</button>
+      </div>
+      <div class="tool-group">
+        <label class="toggle"><input id="highlightToggle" type="checkbox" checked> Highlight swaps</label>
+        <label class="toggle"><input id="caseToggle" type="checkbox"> Preserve case</label>
+        <button class="btn" id="editList" type="button">Edit Wordlist</button>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <article class="pane">
+        <div class="pane-head">
+          <div class="pane-title">
+            <strong>Input</strong>
+            <span id="inputMeta">0 characters</span>
+          </div>
+          <button class="btn icon" id="sampleInput" type="button" title="Load sample text">+</button>
+        </div>
+        <textarea id="inputText" spellcheck="false" placeholder="Paste text here. Paragraphs, blank lines, tabs, and punctuation stay where they are."></textarea>
+        <div class="pane-foot">
+          <span>Live conversion is automatic.</span>
+          <span><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> copies output</span>
+        </div>
+      </article>
+
+      <article class="pane">
+        <div class="pane-head">
+          <div class="pane-title">
+            <strong>Output</strong>
+            <span id="outputMeta">0 characters</span>
+          </div>
+          <button class="btn icon" id="selectOutput" type="button" title="Select output text">A</button>
+        </div>
+        <div class="output" id="outputText" tabindex="0" aria-live="polite"></div>
+        <div class="pane-foot">
+          <span id="lastAction">Loaded from replacements.txt</span>
+          <span id="wordMeta">0 words</span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="editor-backdrop" id="editorBackdrop"></div>
+  <aside class="editor" id="editorPanel" aria-label="Wordlist editor" aria-modal="true">
+    <div class="editor-head">
+      <div>
+        <h2>Edit Wordlist</h2>
+        <p>Each source term can appear once. Changes save to this browser with localStorage.</p>
+      </div>
+      <button class="btn icon" id="closeEditor" type="button" title="Close editor">x</button>
+    </div>
+
+    <div class="editor-tools">
+      <input class="search" id="termSearch" type="search" placeholder="Search source or replacement">
+      <button class="btn" id="sortTerms" type="button">Sort A-Z</button>
+      <button class="btn" id="addTerm" type="button">Add Term</button>
+    </div>
+
+    <div class="term-list" id="termList"></div>
+
+    <div class="editor-foot">
+      <div class="tool-group">
+        <button class="btn primary" id="saveTerms" type="button">Save List</button>
+        <button class="btn" id="exportTerms" type="button">Copy List</button>
+        <button class="btn danger" id="resetTerms" type="button">Reset Default</button>
+      </div>
+      <span class="muted" id="editorMeta">0 editable terms</span>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "homophone-generator.replacements.v1";
+    const SETTINGS_KEY = "homophone-generator.settings.v1";
+
+    const state = {
+      terms: [],
+      defaultText: "",
+      matches: [],
+      output: "",
+      saved: false,
+      highlight: true,
+      preserveCase: false,
+      sortAsc: false
+    };
+
+    const els = {
+      input: document.getElementById("inputText"),
+      output: document.getElementById("outputText"),
+      termCount: document.getElementById("termCount"),
+      matchCount: document.getElementById("matchCount"),
+      saveState: document.getElementById("saveState"),
+      inputMeta: document.getElementById("inputMeta"),
+      outputMeta: document.getElementById("outputMeta"),
+      wordMeta: document.getElementById("wordMeta"),
+      lastAction: document.getElementById("lastAction"),
+      copyOutput: document.getElementById("copyOutput"),
+      copyBoth: document.getElementById("copyBoth"),
+      downloadOutput: document.getElementById("downloadOutput"),
+      clearInput: document.getElementById("clearInput"),
+      editList: document.getElementById("editList"),
+      highlightToggle: document.getElementById("highlightToggle"),
+      caseToggle: document.getElementById("caseToggle"),
+      sampleInput: document.getElementById("sampleInput"),
+      selectOutput: document.getElementById("selectOutput"),
+      editor: document.getElementById("editorPanel"),
+      backdrop: document.getElementById("editorBackdrop"),
+      closeEditor: document.getElementById("closeEditor"),
+      termSearch: document.getElementById("termSearch"),
+      termList: document.getElementById("termList"),
+      sortTerms: document.getElementById("sortTerms"),
+      addTerm: document.getElementById("addTerm"),
+      saveTerms: document.getElementById("saveTerms"),
+      exportTerms: document.getElementById("exportTerms"),
+      resetTerms: document.getElementById("resetTerms"),
+      editorMeta: document.getElementById("editorMeta"),
+      toast: document.getElementById("toast")
+    };
+
+    function parseReplacementText(text) {
+      const rows = [];
+      const seen = new Set();
+
+      text.split(/\r?\n/).forEach((raw) => {
+        const line = raw.trim();
+        if (!line || line.toLowerCase() === "replace the word") return;
+
+        let source = "";
+        let replacement = "";
+
+        if (line.includes(":")) {
+          const index = line.indexOf(":");
+          source = line.slice(0, index).trim();
+          replacement = line.slice(index + 1).trim();
+        } else {
+          const match = line.match(/^(.*?)\s+with\s+(.*)$/i);
+          if (match) {
+            source = match[1].trim();
+            replacement = match[2].trim();
+          }
+        }
+
+        if (!source || !replacement) return;
+
+        const key = normalizeKey(source);
+        if (seen.has(key)) return;
+        seen.add(key);
+        rows.push({ source, replacement });
+      });
+
+      return rows;
+    }
+
+    function normalizeKey(value) {
+      return value.toLocaleLowerCase().replace(/[’']/g, "'");
+    }
+
+    function serializeTerms(terms) {
+      return terms
+        .filter((term) => term.source.trim() && term.replacement.trim())
+        .map((term) => `${term.source.trim()}:${term.replacement.trim()}`)
+        .join("\n");
+    }
+
+    function escapeRegExp(value) {
+      return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function escapeSourcePattern(value) {
+      return escapeRegExp(value).replace(/[’']/g, "['’]");
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function countWords(value) {
+      const matches = value.trim().match(/[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)?/g);
+      return matches ? matches.length : 0;
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat().format(value);
+    }
+
+    function preserveReplacementCase(original, replacement) {
+      if (!state.preserveCase) return replacement;
+      if (original.length > 1 && original === original.toUpperCase()) return replacement.toUpperCase();
+      if (/^[A-Z][a-z’']+$/.test(original)) {
+        return replacement.slice(0, 1).toUpperCase() + replacement.slice(1);
+      }
+      return replacement;
+    }
+
+    function buildPattern(terms) {
+      const usable = terms
+        .filter((term) => term.source.trim() && term.replacement.trim())
+        .sort((a, b) => b.source.length - a.source.length);
+
+      if (!usable.length) return null;
+
+      const escaped = usable.map((term) => escapeSourcePattern(term.source.trim()));
+      return {
+        regex: new RegExp(`(?<![\\p{L}\\p{N}_])(${escaped.join("|")})(?![\\p{L}\\p{N}_])`, "giu"),
+        map: new Map(usable.map((term) => [normalizeKey(term.source.trim()), term.replacement.trim()]))
+      };
+    }
+
+    function processText() {
+      const input = els.input.value;
+      const pattern = buildPattern(state.terms);
+      state.matches = [];
+
+      if (!pattern || !input) {
+        state.output = input;
+      } else {
+        state.output = input.replace(pattern.regex, (match) => {
+          const replacement = pattern.map.get(normalizeKey(match));
+          if (!replacement) return match;
+          const finalValue = preserveReplacementCase(match, replacement);
+          state.matches.push({ from: match, to: finalValue });
+          return finalValue;
+        });
+      }
+
+      renderOutput();
+      renderStats();
+    }
+
+    function renderOutput() {
+      if (!state.highlight || !state.output) {
+        els.output.textContent = state.output || "";
+        return;
+      }
+
+      const pattern = buildPattern(state.terms);
+      if (!pattern) {
+        els.output.textContent = state.output;
+        return;
+      }
+
+      const replacementValues = new Set(Array.from(pattern.map.values()).map((value) => value.toLocaleLowerCase()));
+      const markRegex = new RegExp(`(?<![\\p{L}\\p{N}_])(${Array.from(replacementValues).map(escapeRegExp).sort((a, b) => b.length - a.length).join("|")})(?![\\p{L}\\p{N}_])`, "giu");
+
+      els.output.innerHTML = escapeHtml(state.output).replace(markRegex, "<mark>$1</mark>");
+    }
+
+    function renderStats() {
+      const input = els.input.value;
+      els.termCount.textContent = formatNumber(state.terms.length);
+      els.matchCount.textContent = formatNumber(state.matches.length);
+      els.saveState.textContent = state.saved ? "Yes" : "No";
+      els.inputMeta.textContent = `${formatNumber(input.length)} characters`;
+      els.outputMeta.textContent = `${formatNumber(state.output.length)} characters`;
+      els.wordMeta.textContent = `${formatNumber(countWords(state.output))} words`;
+      els.editorMeta.textContent = `${formatNumber(state.terms.length)} editable terms`;
+    }
+
+    function renderTermList() {
+      const query = els.termSearch.value.trim().toLocaleLowerCase();
+      const visible = state.terms
+        .map((term, index) => ({ ...term, index }))
+        .filter((term) => {
+          if (!query) return true;
+          return term.source.toLocaleLowerCase().includes(query) || term.replacement.toLocaleLowerCase().includes(query);
+        });
+
+      const rows = [
+        `<div class="term-row template">
+          <input class="term-input" id="newSource" placeholder="source word or phrase">
+          <div class="arrow">:</div>
+          <input class="term-replace" id="newReplacement" placeholder="replacement">
+          <button class="btn icon" id="quickAdd" type="button" title="Add term">+</button>
+        </div>`
+      ];
+
+      if (!visible.length) {
+        rows.push(`<div class="empty">No terms match the current search.</div>`);
+      } else {
+        visible.forEach((term) => {
+          rows.push(`<div class="term-row" data-index="${term.index}">
+            <input class="term-input" value="${escapeHtml(term.source)}" aria-label="Source term">
+            <div class="arrow">:</div>
+            <input class="term-replace" value="${escapeHtml(term.replacement)}" aria-label="Replacement term">
+            <button class="btn icon danger" type="button" title="Remove term">-</button>
+          </div>`);
+        });
+      }
+
+      els.termList.innerHTML = rows.join("");
+      document.getElementById("quickAdd").addEventListener("click", addFromEditorFields);
+      document.getElementById("newReplacement").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") addFromEditorFields();
+      });
+    }
+
+    function addFromEditorFields() {
+      const source = document.getElementById("newSource").value.trim();
+      const replacement = document.getElementById("newReplacement").value.trim();
+      if (!source || !replacement) {
+        toast("Add both a source and replacement.");
+        return;
+      }
+
+      const existingIndex = state.terms.findIndex((term) => normalizeKey(term.source) === normalizeKey(source));
+      if (existingIndex >= 0) {
+        state.terms[existingIndex].replacement = replacement;
+        toast(`Updated "${source}".`);
+      } else {
+        state.terms.unshift({ source, replacement });
+        toast(`Added "${source}".`);
+      }
+
+      state.saved = false;
+      renderTermList();
+      processText();
+    }
+
+    function updateTermFromRow(row) {
+      const index = Number(row.dataset.index);
+      const inputs = row.querySelectorAll("input");
+      const source = inputs[0].value.trim();
+      const replacement = inputs[1].value.trim();
+
+      if (!source || !replacement) return;
+
+      const duplicate = state.terms.findIndex((term, termIndex) => termIndex !== index && normalizeKey(term.source) === normalizeKey(source));
+      if (duplicate >= 0) {
+        toast(`"${source}" already exists. Keeping one rule per source.`);
+        inputs[0].value = state.terms[index].source;
+        return;
+      }
+
+      state.terms[index] = { source, replacement };
+      state.saved = false;
+      processText();
+      renderStats();
+    }
+
+    function removeTermFromRow(row) {
+      const index = Number(row.dataset.index);
+      const [removed] = state.terms.splice(index, 1);
+      state.saved = false;
+      renderTermList();
+      processText();
+      toast(`Removed "${removed.source}".`);
+    }
+
+    function saveTerms() {
+      const serialized = serializeTerms(state.terms);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      state.saved = true;
+      renderStats();
+      toast("Wordlist saved in localStorage.");
+    }
+
+    function loadSettings() {
+      try {
+        const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+        state.highlight = settings.highlight ?? true;
+        state.preserveCase = settings.preserveCase ?? false;
+      } catch {
+        state.highlight = true;
+        state.preserveCase = false;
+      }
+
+      els.highlightToggle.checked = state.highlight;
+      els.caseToggle.checked = state.preserveCase;
+    }
+
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+        highlight: state.highlight,
+        preserveCase: state.preserveCase
+      }));
+    }
+
+    async function loadDefaultTerms() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        state.defaultText = "";
+        state.terms = parseReplacementText(saved);
+        state.saved = true;
+        els.lastAction.textContent = "Loaded saved localStorage list";
+        return;
+      }
+
+      try {
+        const response = await fetch("replacements.txt", { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        state.defaultText = await response.text();
+        state.terms = parseReplacementText(state.defaultText);
+        state.saved = false;
+        els.lastAction.textContent = "Loaded default replacements.txt";
+      } catch (error) {
+        state.terms = [];
+        els.lastAction.textContent = "Could not load replacements.txt";
+        toast("Run this through the local dev server so replacements.txt can load.");
+      }
+    }
+
+    function copyText(value, message) {
+      if (!value) {
+        toast("Nothing to copy yet.");
+        return;
+      }
+
+      navigator.clipboard.writeText(value)
+        .then(() => toast(message))
+        .catch(() => {
+          const temp = document.createElement("textarea");
+          temp.value = value;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          temp.remove();
+          toast(message);
+        });
+    }
+
+    function selectOutputText() {
+      const range = document.createRange();
+      range.selectNodeContents(els.output);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      els.output.focus();
+      toast("Output selected.");
+    }
+
+    function downloadOutput() {
+      if (!state.output) {
+        toast("Nothing to download yet.");
+        return;
+      }
+
+      const blob = new Blob([state.output], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "homophone-output.txt";
+      link.click();
+      URL.revokeObjectURL(url);
+      toast("Downloaded output text.");
+    }
+
+    function openEditor() {
+      els.backdrop.classList.add("open");
+      els.editor.classList.add("open");
+      els.termSearch.focus();
+      renderTermList();
+    }
+
+    function closeEditor() {
+      els.backdrop.classList.remove("open");
+      els.editor.classList.remove("open");
+    }
+
+    function toast(message) {
+      const item = document.createElement("div");
+      item.className = "toast-item";
+      item.textContent = message;
+      els.toast.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = "0";
+        item.style.transform = "translateY(8px)";
+      }, 2400);
+      setTimeout(() => item.remove(), 2900);
+    }
+
+    function sortTerms() {
+      state.sortAsc = !state.sortAsc;
+      state.terms.sort((a, b) => {
+        const result = a.source.localeCompare(b.source, undefined, { sensitivity: "base" });
+        return state.sortAsc ? result : -result;
+      });
+      state.saved = false;
+      els.sortTerms.textContent = state.sortAsc ? "Sort Z-A" : "Sort A-Z";
+      renderTermList();
+      processText();
+    }
+
+    function resetTerms() {
+      if (!confirm("Reset the wordlist to replacements.txt and clear the saved localStorage list?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state.terms = parseReplacementText(state.defaultText);
+      state.saved = false;
+      renderTermList();
+      processText();
+      toast("Reset to the default wordlist.");
+    }
+
+    function bindEvents() {
+      els.input.addEventListener("input", processText);
+      els.copyOutput.addEventListener("click", () => {
+        selectOutputText();
+        copyText(state.output, "Processed text copied.");
+      });
+      els.copyBoth.addEventListener("click", () => {
+        const value = `INPUT\n\n${els.input.value}\n\nOUTPUT\n\n${state.output}`;
+        copyText(value, "Input and output copied.");
+      });
+      els.downloadOutput.addEventListener("click", downloadOutput);
+      els.clearInput.addEventListener("click", () => {
+        els.input.value = "";
+        processText();
+        els.input.focus();
+      });
+      els.editList.addEventListener("click", openEditor);
+      els.closeEditor.addEventListener("click", closeEditor);
+      els.backdrop.addEventListener("click", closeEditor);
+      els.sampleInput.addEventListener("click", () => {
+        els.input.value = "I know why you came here.\n\nBefore the night is over, write your whole heart out.";
+        processText();
+      });
+      els.selectOutput.addEventListener("click", selectOutputText);
+      els.highlightToggle.addEventListener("change", () => {
+        state.highlight = els.highlightToggle.checked;
+        saveSettings();
+        renderOutput();
+      });
+      els.caseToggle.addEventListener("change", () => {
+        state.preserveCase = els.caseToggle.checked;
+        saveSettings();
+        processText();
+      });
+      els.termSearch.addEventListener("input", renderTermList);
+      els.sortTerms.addEventListener("click", sortTerms);
+      els.addTerm.addEventListener("click", addFromEditorFields);
+      els.saveTerms.addEventListener("click", saveTerms);
+      els.exportTerms.addEventListener("click", () => copyText(serializeTerms(state.terms), "Wordlist copied."));
+      els.resetTerms.addEventListener("click", resetTerms);
+      els.termList.addEventListener("input", (event) => {
+        const row = event.target.closest(".term-row[data-index]");
+        if (row) updateTermFromRow(row);
+      });
+      els.termList.addEventListener("click", (event) => {
+        const button = event.target.closest("button.danger");
+        const row = event.target.closest(".term-row[data-index]");
+        if (button && row) removeTermFromRow(row);
+      });
+      document.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          selectOutputText();
+          copyText(state.output, "Processed text copied.");
+        }
+        if (event.key === "Escape") closeEditor();
+      });
+    }
+
+    async function init() {
+      loadSettings();
+      bindEvents();
+      await loadDefaultTerms();
+      processText();
+      renderTermList();
+    }
+
+    init();
+  </script>
+</body>
+</html>
